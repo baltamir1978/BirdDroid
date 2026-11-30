@@ -1,12 +1,23 @@
-# BirdDroid
+<p align="center"><img src="docs/icono.png" width="96" alt="Icono de BirdDroid"></p>
 
-Identifica aves **por su canto y por foto**, con todos los modelos ejecutándose en el móvil.
+<h1 align="center">BirdDroid</h1>
 
-Versión para Android de [BirdApp](https://github.com/baltamir1978/BirdApp) (iOS), escrita desde
-cero en Kotlin + Jetpack Compose. Funciona sin Google Play (GrapheneOS): LiteRT va dentro de la
-app.
+<p align="center"><b>Identifica aves por su canto y por foto, con todos los modelos en el móvil</b></p>
 
-**Estado: 0.6.1** (25-nov-2026): BirdNET+ V3; sin probar todavía en el móvil. Ver `CLAUDE.md`.
+<p align="center"><img alt="versión: 0.6.1" src="https://img.shields.io/badge/versi%C3%B3n-0.6.1-2E7D32"> <img alt="Android: 12+" src="https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=white"> <img alt="GrapheneOS: sin Google" src="https://img.shields.io/badge/GrapheneOS-sin%20Google-1A73E8"> <img alt="Kotlin: Compose" src="https://img.shields.io/badge/Kotlin-Compose-7F52FF?logo=kotlin&logoColor=white"></p>
+
+<p align="center">
+  <img src="docs/capturas/birddroid-escuchar.webp" width="220" alt="Escuchar y últimas identificaciones">
+  <img src="docs/capturas/birddroid-ficha.webp" width="220" alt="Ficha de un ave">
+</p>
+
+Es la versión para Android de [BirdApp](https://github.com/baltamir1978/BirdApp) (iOS), escrita desde cero en Kotlin + Jetpack Compose. Funciona sin conexión y sin Google Play (GrapheneOS): BirdNET+ y LiteRT van dentro de la app. Se reparte por Google Play (prueba interna) y como APK firmado.
+
+## Descargar
+
+El APK firmado de la última versión está en **[Releases](../../releases/latest)**: se descarga y se abre en el móvil.
+
+El APK de Releases va **sin la clave de xeno-canto**: para oír los cantos de referencia, pon la tuya en Ajustes (gratis en [xeno-canto.org](https://xeno-canto.org)). Identificar por canto y por foto funciona igual.
 
 ## Qué hace
 
