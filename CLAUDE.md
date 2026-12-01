@@ -4,7 +4,23 @@ Versión para Android de **BirdApp** (iOS), escrita **desde cero en Kotlin + Jet
 común a las apps de Android (firma, `versionCode`, secretos, distribución) está en el `CLAUDE.md` de
 la carpeta de proyectos; aquí va lo propio de esta.
 
-## Estado (25-nov-2026)
+## Estado (1-dic-2026)
+
+**0.7.0 (1-dic-2026): widgets y accesos directos, como en BirdApp.** Bruno: «vamos con widget y acceso directo» (el
+modelo ibérico de fotos, descartado: «olvídate»).
+- **Widgets** (`widget/Widgets.kt`, Glance): «Identificar un ave» (2×2: pájaro y «Identificar un ave» / «Escuchando…»; un toque
+  abre la app y se pone a escuchar) y «Último pájaro» (4×2: el último del historial con su foto de Wikipedia si la tiene
+  —Coil, 256 px—, nombre, científico, % y hora, y «Escuchar» / «Parar»). **Empezar abre la app**: desde Android 14 el servicio
+  del micrófono no puede arrancar desde segundo plano; **parar** va sin abrirla (`StopListening`, `actionRunCallback`; regla de
+  R8 para el constructor en `proguard-rules.pro`). Se repintan desde `BirdApp` al cambiar el último pájaro o empezar/parar
+  (`refreshWidgets`), y mientras viven leen `history.items` y `ListenBus.state`. Colores de la app (`BirdLight`/`BirdDark`).
+- **Accesos directos** (`res/xml/shortcuts.xml`): Escuchar, Cámara y Galería, con iconos verdes. Mandan a `MainActivity` las
+  acciones `ESCUCHAR`/`CAMARA`/`GALERIA` (`MainActivity.ACTION_*`): `Root` cambia de pestaña y sube un contador que
+  `ListenScreen` (pide el micrófono si falta) o `PhotoScreen` (cámara, o galería con `ACCESS_MEDIA_LOCATION`) ven una vez.
+  El widget usa la misma acción de escuchar.
+- Textos en los seis idiomas. Cámara y galería ya no cierran la app si no hay quien las abra (`runCatching`: pasaba en el AVD).
+- **Probado en el emulador `prueba`** (depuración): los tres accesos directos registrados (`dumpsys shortcut`), «Escuchar» arranca
+  el servicio del micrófono, «Galería» y «Cámara» sin cierres. Los widgets, no (sin escritorio en el AVD). **Sin probar en el móvil.**
 
 **En Google Play desde el 27-nov-2026** (prueba interna, la 0.6.1 sin cambios de código): app dada de
 alta ese día en la cuenta «brunoalt» (`es.altamirano.bird`), firma de aplicaciones cambiada a la clave de
@@ -108,7 +124,7 @@ especie en 10 min, **desempate** cuando el segundo queda al 65 % o más, fotos (
 arrastrando un recuadro, EXIF (sitio y fecha para el filtro), **fusión audio↔foto** (lo oído en
 10 min sube y se renormaliza), ficha de Wikipedia, canto de xeno-canto (con clave), ajustes.
 
-Falta: el modelo ibérico de iOS, widgets, accesos directos. Lo demás, probado por Bruno el 25-nov-2026; si la
+Falta: nada. El modelo ibérico de fotos de iOS lo descartó Bruno el 1-dic-2026; widgets y accesos directos, en la 0.7.0. Lo demás, probado por Bruno el 25-nov-2026; si la
 ubicación del EXIF llega con fotos compartidas desde Google Fotos no se ha comprobado y Bruno no lo necesita (28-nov-2026).
 
 **Los modelos no van en el repositorio** (decidido el 5-nov-2026; el plan era Git LFS, pero aquí

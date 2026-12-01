@@ -4,7 +4,7 @@
 
 <p align="center"><b>Identifica aves por su canto y por foto, con todos los modelos en el móvil</b></p>
 
-<p align="center"><img alt="versión: 0.6.1" src="https://img.shields.io/badge/versi%C3%B3n-0.6.1-2E7D32"> <img alt="Android: 12+" src="https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=white"> <img alt="GrapheneOS: sin Google" src="https://img.shields.io/badge/GrapheneOS-sin%20Google-1A73E8"> <img alt="Kotlin: Compose" src="https://img.shields.io/badge/Kotlin-Compose-7F52FF?logo=kotlin&logoColor=white"></p>
+<p align="center"><img alt="versión: 0.7.0" src="https://img.shields.io/badge/versi%C3%B3n-0.7.0-2E7D32"> <img alt="Android: 12+" src="https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=white"> <img alt="GrapheneOS: sin Google" src="https://img.shields.io/badge/GrapheneOS-sin%20Google-1A73E8"> <img alt="Kotlin: Compose" src="https://img.shields.io/badge/Kotlin-Compose-7F52FF?logo=kotlin&logoColor=white"></p>
 
 <p align="center">
   <img src="docs/capturas/birddroid-escuchar.webp" width="220" alt="Escuchar y últimas identificaciones">
@@ -30,6 +30,8 @@ El APK de Releases va **sin la clave de xeno-canto**: para oír los cantos de re
 - **Desempate**: si el segundo candidato queda cerca del primero, pregunta.
 - **Buscar** un ave por su nombre, también el popular («lavandera», «pajarita de las nieves»): foto, descripción y canto.
 - Historial (se borra deslizando a la izquierda), ficha de Wikipedia y canto de xeno-canto.
+- **Widgets**: «Identificar un ave» (un toque abre la app y se pone a escuchar) y «Último pájaro» (el último identificado, con su foto, y un botón para escuchar o parar).
+- **Accesos directos** (pulsación larga en el icono): Escuchar, Cámara y Galería.
 - **Idiomas**: interfaz en español, inglés, alemán, francés, italiano y portugués, con los nombres
   de las especies y los sonidos (sirena, tren…) en cada idioma.
 

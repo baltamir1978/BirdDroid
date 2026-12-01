@@ -85,4 +85,14 @@
     <string name="sound_train">Zug</string>
     <string name="sound_sawing">Sägen</string>
     <string name="sound_horn">Hupe</string>
+    <!-- Widgets y accesos directos -->
+    <string name="widget_listen_label">Vogel bestimmen</string>
+    <string name="widget_listen_desc">Tippen, um zuzuhören und die Vögel um dich herum zu bestimmen.</string>
+    <string name="widget_last_label">Letzter Vogel</string>
+    <string name="widget_last_desc">Der zuletzt bestimmte Vogel, mit einer Taste zum Hören oder Anhalten.</string>
+    <string name="no_birds_yet">Noch keine Vögel</string>
+    <string name="tap_to_start">Tippe auf %1$s, um zu beginnen.</string>
+    <string name="shortcut_listen">Vögeln zuhören</string>
+    <string name="shortcut_camera">Foto mit der Kamera</string>
+    <string name="shortcut_gallery">Foto aus der Galerie</string>
 </resources>

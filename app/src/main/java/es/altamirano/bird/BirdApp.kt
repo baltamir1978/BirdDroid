@@ -1,5 +1,8 @@
 package es.altamirano.bird
 
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Application
@@ -53,6 +56,12 @@ class BirdApp : Application(), ImageLoaderFactory {
         models = Models(this)
         history = History(this) { models.labels }
         prefs = Prefs(this)
+        // Los widgets, al día con el último pájaro y con si se está escuchando.
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default).launch {
+            kotlinx.coroutines.flow.combine(history.items, es.altamirano.bird.listen.ListenBus.state) { items, st ->
+                items.firstOrNull()?.let { it.id to it.confidence } to st.listening
+            }.distinctUntilChanged().drop(1).collect { es.altamirano.bird.widget.refreshWidgets(this@BirdApp) }
+        }
     }
 
     /** Las fotos de Wikimedia, con nuestro User-Agent: al de serie de OkHttp le responden 403. */

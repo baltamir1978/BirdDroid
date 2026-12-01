@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Accesos directos (pulsación larga en el icono): como los App Shortcuts de BirdApp en iOS. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="escuchar" android:enabled="true" android:icon="@drawable/ic_shortcut_listen"
+        android:shortcutShortLabel="@string/tab_listen" android:shortcutLongLabel="@string/shortcut_listen">
+        <intent android:action="es.altamirano.bird.ESCUCHAR" android:targetPackage="es.altamirano.bird"
+            android:targetClass="es.altamirano.bird.ui.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="camara" android:enabled="true" android:icon="@drawable/ic_shortcut_camera"
+        android:shortcutShortLabel="@string/camera" android:shortcutLongLabel="@string/shortcut_camera">
+        <intent android:action="es.altamirano.bird.CAMARA" android:targetPackage="es.altamirano.bird"
+            android:targetClass="es.altamirano.bird.ui.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="galeria" android:enabled="true" android:icon="@drawable/ic_shortcut_gallery"
+        android:shortcutShortLabel="@string/gallery" android:shortcutLongLabel="@string/shortcut_gallery">
+        <intent android:action="es.altamirano.bird.GALERIA" android:targetPackage="es.altamirano.bird"
+            android:targetClass="es.altamirano.bird.ui.MainActivity" />
+    </shortcut>
+</shortcuts>

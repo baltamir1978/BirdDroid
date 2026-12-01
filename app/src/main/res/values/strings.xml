@@ -86,4 +86,14 @@
     <string name="sound_train">Tren</string>
     <string name="sound_sawing">Serrando</string>
     <string name="sound_horn">Claxon</string>
+    <!-- Widgets y accesos directos -->
+    <string name="widget_listen_label">Identificar un ave</string>
+    <string name="widget_listen_desc">Toca para escuchar e identificar los pájaros de alrededor.</string>
+    <string name="widget_last_label">Último pájaro</string>
+    <string name="widget_last_desc">El último pájaro identificado, con un botón para escuchar o parar.</string>
+    <string name="no_birds_yet">Aún no hay pájaros</string>
+    <string name="tap_to_start">Toca %1$s para empezar.</string>
+    <string name="shortcut_listen">Escuchar pájaros</string>
+    <string name="shortcut_camera">Foto con la cámara</string>
+    <string name="shortcut_gallery">Foto de la galería</string>
 </resources>

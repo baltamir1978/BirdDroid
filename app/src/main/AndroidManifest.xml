@@ -26,6 +26,7 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
             <!-- Compartir una foto desde la galería u otra app, con su EXIF -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -35,6 +36,19 @@
         </activity>
 
         <service android:name=".listen.ListenService" android:exported="false" android:foregroundServiceType="microphone" />
+
+        <receiver android:name=".widget.ListenWidgetReceiver" android:exported="true" android:label="@string/widget_listen_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_listen" />
+        </receiver>
+        <receiver android:name=".widget.LastBirdWidgetReceiver" android:exported="true" android:label="@string/widget_last_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_last" />
+        </receiver>
 
         <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.fotos"
             android:exported="false" android:grantUriPermissions="true">

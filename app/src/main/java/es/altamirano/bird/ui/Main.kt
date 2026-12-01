@@ -161,25 +161,31 @@ import es.altamirano.common.ui.withBrandSelection
 val Green = Color(0xFF239E7B)
 val GreenDeep = Color(0xFF0B6F53)
 
+/** Los colores de la app, también para los widgets. */
+val BirdDark = darkColorScheme(primary = Color(0xFF2BBE92), onPrimary = Color.Black, primaryContainer = Color(0xFF14332A),
+    background = Color.Black, surface = Color.Black, surfaceContainer = Color(0xFF1C1C1E))
+val BirdLight = lightColorScheme(primary = Color(0xFF1A7F60), onPrimary = Color.White, primaryContainer = Color(0xFFE6F5ED),
+    background = Color(0xFFF2F2F7), surface = Color(0xFFF2F2F7), surfaceContainer = Color.White)
+
 @Composable
 fun BirdTheme(content: @Composable () -> Unit) = AppTheme(
     // Material 3 Expressive (droid-common): lo seleccionado, en verde clarito (sin esto era lila).
-    colorScheme = if (isSystemInDarkTheme()) darkColorScheme(primary = Color(0xFF2BBE92), onPrimary = Color.Black, primaryContainer = Color(0xFF14332A),
-        background = Color.Black, surface = Color.Black, surfaceContainer = Color(0xFF1C1C1E)).withBrandSelection(Color(0xFF2BBE92), dark = true)
-    else lightColorScheme(primary = Color(0xFF1A7F60), onPrimary = Color.White, primaryContainer = Color(0xFFE6F5ED),
-        background = Color(0xFFF2F2F7), surface = Color(0xFFF2F2F7), surfaceContainer = Color.White).withBrandSelection(Color(0xFF239E7B), dark = false),
+    colorScheme = if (isSystemInDarkTheme()) BirdDark.withBrandSelection(Color(0xFF2BBE92), dark = true)
+    else BirdLight.withBrandSelection(Color(0xFF239E7B), dark = false),
     content = content,
 )
 
 class MainActivity : ComponentActivity() {
     /** Una foto que llega de otra app (compartir): abre la pestaña Foto con ella. */
     private val incoming = MutableStateFlow<Uri?>(null)
+    /** Lo que piden un acceso directo o un widget: escuchar, la cámara o la galería. */
+    private val command = MutableStateFlow<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         handle(intent)
-        setContent { BirdTheme { Root(incoming) } }
+        setContent { BirdTheme { Root(incoming, command) } }
     }
 
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); handle(intent) }
@@ -187,17 +193,29 @@ class MainActivity : ComponentActivity() {
     override fun onStop() { ListenBus.foreground = false; super.onStop() }
 
     private fun handle(i: Intent?) {
+        if (i?.action in setOf(ACTION_LISTEN, ACTION_CAMERA, ACTION_GALLERY)) command.value = i?.action
         if (i?.action == Intent.ACTION_SEND && i.type?.startsWith("image/") == true) {
             @Suppress("DEPRECATION")
             incoming.value = if (Build.VERSION.SDK_INT >= 33) i.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java) else i.getParcelableExtra(Intent.EXTRA_STREAM)
         }
     }
+
+    companion object {
+        const val ACTION_LISTEN = "es.altamirano.bird.ESCUCHAR"
+        const val ACTION_CAMERA = "es.altamirano.bird.CAMARA"
+        const val ACTION_GALLERY = "es.altamirano.bird.GALERIA"
+    }
 }
 
 @Composable
-private fun Root(incoming: MutableStateFlow<Uri?>) {
+private fun Root(incoming: MutableStateFlow<Uri?>, command: MutableStateFlow<String?>) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val shared by incoming.collectAsStateWithLifecycle()
+    val asked by command.collectAsStateWithLifecycle()
+    // Cada petición sube su contador: la pantalla lo ve cambiar y lo hace una vez.
+    var listenNow by remember { mutableIntStateOf(0) }
+    var cameraNow by remember { mutableIntStateOf(0) }
+    var galleryNow by remember { mutableIntStateOf(0) }
     val context = LocalContext.current
     val rootScope = rememberCoroutineScope()
     // Aquí arriba: la foto no se pierde al cambiar de pestaña o abrir una ficha.
@@ -206,6 +224,15 @@ private fun Root(incoming: MutableStateFlow<Uri?>) {
     var searchText by rememberSaveable { mutableStateOf("") }
     val searchList = rememberLazyListState()
     LaunchedEffect(shared) { shared?.let { tab = 1; photos.open(it); incoming.value = null } }
+    LaunchedEffect(asked) {
+        when (asked) {
+            MainActivity.ACTION_LISTEN -> { tab = 0; listenNow++ }
+            MainActivity.ACTION_CAMERA -> { tab = 1; cameraNow++ }
+            MainActivity.ACTION_GALLERY -> { tab = 1; galleryNow++ }
+            else -> return@LaunchedEffect
+        }
+        command.value = null
+    }
     photos.framing?.let { f -> BackHandler { photos.cancel() }; FramingScreen(f, photos); return }
     var detail by remember { mutableStateOf<Detection?>(null) }
     detail?.let { d -> BackHandler { detail = null }; DetailScreen(d) { detail = null }; return }
@@ -218,8 +245,8 @@ private fun Root(incoming: MutableStateFlow<Uri?>) {
     }
     AdaptiveNavigation(items) {
         when (tab) {
-            0 -> ListenScreen { detail = it }
-            1 -> PhotoScreen(photos)
+            0 -> ListenScreen(listenNow) { detail = it }
+            1 -> PhotoScreen(photos, cameraNow, galleryNow)
             2 -> SearchScreen(searchText, { searchText = it }, searchList) { species = it }
             3 -> HistoryScreen { detail = it }
             else -> SettingsScreen()
@@ -239,13 +266,21 @@ private fun pct(c: Double) = "${(c * 100).roundToInt()} %"
 // --- Escuchar ------------------------------------------------------------------------------
 
 @Composable
-private fun ListenScreen(onOpen: (Detection) -> Unit) {
+private fun ListenScreen(startNow: Int, onOpen: (Detection) -> Unit) {
     val context = LocalContext.current
     val state by ListenBus.state.collectAsStateWithLifecycle()
     val history by context.app.history.items.collectAsStateWithLifecycle()
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
         if (r[Manifest.permission.RECORD_AUDIO] == true) ListenService.start(context)
     }
+    val start = {
+        val perms = buildList { add(Manifest.permission.RECORD_AUDIO); add(Manifest.permission.ACCESS_COARSE_LOCATION)
+            if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS) }
+        if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) ListenService.start(context)
+        else ask.launch(perms.toTypedArray())
+    }
+    // Desde el widget o el acceso directo «Escuchar».
+    LaunchedEffect(startNow) { if (startNow > 0 && !ListenBus.state.value.listening) start() }
     val latest = history.firstOrNull { !it.photo }
     val tiebreak = latest != null && latest.needsTiebreak && System.currentTimeMillis() - latest.at < 600_000
     // Como en iOS: el pájaro y lo que se oye en el centro, el botón del micrófono abajo
@@ -283,13 +318,7 @@ private fun ListenScreen(onOpen: (Detection) -> Unit) {
         Box(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 24.dp), contentAlignment = Alignment.Center) {
             Box(Modifier.size(80.dp).shadow(if (state.listening) 16.dp else 6.dp, CircleShape, spotColor = color, ambientColor = color)
                 .clip(CircleShape).background(color).clickable {
-                    if (state.listening) ListenService.stop(context)
-                    else {
-                        val perms = buildList { add(Manifest.permission.RECORD_AUDIO); add(Manifest.permission.ACCESS_COARSE_LOCATION)
-                            if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS) }
-                        if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) ListenService.start(context)
-                        else ask.launch(perms.toTypedArray())
-                    }
+                    if (state.listening) ListenService.stop(context) else start()
                 }, contentAlignment = Alignment.Center) {
                 Icon(if (state.listening) Icons.Filled.Stop else Icons.Filled.Mic, null, Modifier.size(36.dp), tint = Color.White)
             }

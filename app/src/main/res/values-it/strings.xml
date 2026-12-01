@@ -85,4 +85,14 @@
     <string name="sound_train">Treno</string>
     <string name="sound_sawing">Segare</string>
     <string name="sound_horn">Clacson</string>
+    <!-- Widgets y accesos directos -->
+    <string name="widget_listen_label">Identifica un uccello</string>
+    <string name="widget_listen_desc">Tocca per ascoltare e identificare gli uccelli intorno a te.</string>
+    <string name="widget_last_label">Ultimo uccello</string>
+    <string name="widget_last_desc">L’ultimo uccello identificato, con un pulsante per ascoltare o fermare.</string>
+    <string name="no_birds_yet">Ancora nessun uccello</string>
+    <string name="tap_to_start">Tocca %1$s per iniziare.</string>
+    <string name="shortcut_listen">Ascolta gli uccelli</string>
+    <string name="shortcut_camera">Foto con la fotocamera</string>
+    <string name="shortcut_gallery">Foto dalla galleria</string>
 </resources>

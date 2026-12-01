@@ -165,13 +165,23 @@ class PhotoSession(private val context: Context, private val scope: CoroutineSco
 }
 
 @Composable
-fun PhotoScreen(session: PhotoSession) {
+fun PhotoScreen(session: PhotoSession, cameraNow: Int = 0, galleryNow: Int = 0) {
     val context = LocalContext.current
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let(session::open) }
-    val askMedia = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { pick.launch(arrayOf("image/*")) }
+    // Sin app de galería o de cámara (no debería pasar, pero en un emulador recortado pasa) no se cierra la app.
+    val pickSafe = { runCatching { pick.launch(arrayOf("image/*")) }; Unit }
+    val askMedia = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { pickSafe() }
     val cameraFile = remember { File(context.cacheDir, "camara/foto.jpg").apply { parentFile?.mkdirs() } }
     val cameraUri = remember { FileProvider.getUriForFile(context, "${context.packageName}.fotos", cameraFile) }
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok -> if (ok) session.open(cameraUri) }
+    // Sin este permiso, la ubicación del EXIF llega borrada.
+    val fromGallery = {
+        if (context.checkSelfPermission(Manifest.permission.ACCESS_MEDIA_LOCATION) == PackageManager.PERMISSION_GRANTED) pickSafe()
+        else askMedia.launch(Manifest.permission.ACCESS_MEDIA_LOCATION)
+    }
+    // Desde los accesos directos «Cámara» y «Galería».
+    LaunchedEffect(cameraNow) { if (cameraNow > 0) runCatching { camera.launch(cameraUri) } }
+    LaunchedEffect(galleryNow) { if (galleryNow > 0) fromGallery() }
 
     Column(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(horizontal = gutter(), vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -204,14 +214,10 @@ fun PhotoScreen(session: PhotoSession) {
         }
         // Fijos abajo: el resultado puede ser más alto que la pantalla y no deben perderse.
         Row(Modifier.fillMaxWidth().padding(horizontal = gutter(), vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Button(onClick = { camera.launch(cameraUri) }, Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = Green)) {
+            Button(onClick = { runCatching { camera.launch(cameraUri) } }, Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = Green)) {
                 Icon(Icons.Filled.CameraAlt, null); Text("  " + stringResource(R.string.camera))
             }
-            OutlinedButton(onClick = {
-                // Sin este permiso, la ubicación del EXIF llega borrada.
-                if (context.checkSelfPermission(Manifest.permission.ACCESS_MEDIA_LOCATION) == PackageManager.PERMISSION_GRANTED) pick.launch(arrayOf("image/*"))
-                else askMedia.launch(Manifest.permission.ACCESS_MEDIA_LOCATION)
-            }, Modifier.weight(1f)) { Icon(Icons.Filled.PhotoLibrary, null); Text("  " + stringResource(R.string.gallery)) }
+            OutlinedButton(onClick = { fromGallery() }, Modifier.weight(1f)) { Icon(Icons.Filled.PhotoLibrary, null); Text("  " + stringResource(R.string.gallery)) }
         }
     }
 }

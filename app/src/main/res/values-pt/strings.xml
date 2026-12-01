@@ -85,4 +85,14 @@
     <string name="sound_train">Comboio</string>
     <string name="sound_sawing">Serrar</string>
     <string name="sound_horn">Buzina</string>
+    <!-- Widgets y accesos directos -->
+    <string name="widget_listen_label">Identificar uma ave</string>
+    <string name="widget_listen_desc">Toque para ouvir e identificar as aves à sua volta.</string>
+    <string name="widget_last_label">Última ave</string>
+    <string name="widget_last_desc">A última ave identificada, com um botão para ouvir ou parar.</string>
+    <string name="no_birds_yet">Ainda não há aves</string>
+    <string name="tap_to_start">Toque em %1$s para começar.</string>
+    <string name="shortcut_listen">Ouvir aves</string>
+    <string name="shortcut_camera">Foto com a câmara</string>
+    <string name="shortcut_gallery">Foto da galeria</string>
 </resources>
