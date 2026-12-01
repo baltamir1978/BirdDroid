@@ -6,7 +6,7 @@ la carpeta de proyectos; aquí va lo propio de esta.
 
 ## Estado (1-dic-2026)
 
-**0.7.0 (1-dic-2026): widgets y accesos directos, como en BirdApp.** APK en `~/Documentos/Software/BirdDroid-0.7.0.apk` y release `v0.7.0`; **en Play, pendiente** (el AAB de 88 MB se sube a mano con Bruno; en la consola quedó un borrador de versión abierto, el 2, que hay que reutilizar o descartar). Bruno: «vamos con widget y acceso directo» (el
+**0.7.0 (1-dic-2026): widgets y accesos directos, como en BirdApp.** APK en `~/Documentos/Software/BirdDroid-0.7.0.apk` y release `v0.7.0`; **en Play (prueba interna) desde la tarde del 1-dic-2026** (el AAB de 88 MB, en trozos de 9 MB juntados en la página: ver la memoria de Claude sobre Play). Bruno: «vamos con widget y acceso directo» (el
 modelo ibérico de fotos, descartado: «olvídate»).
 - **Widgets** (`widget/Widgets.kt`, Glance): «Identificar un ave» (2×2: pájaro y «Identificar un ave» / «Escuchando…»; un toque
   abre la app y se pone a escuchar) y «Último pájaro» (4×2: el último del historial con su foto de Wikipedia si la tiene
