@@ -85,6 +85,10 @@ class ListenWidget : GlanceAppWidget() {
             GlanceTheme(colors = Colors) { ListenContent(state.listening) }
         }
     }
+
+    override suspend fun providePreview(context: Context, widgetCategory: Int) {
+        provideContent { GlanceTheme(colors = Colors) { ListenContent(false) } }
+    }
 }
 
 @Composable
@@ -117,6 +121,13 @@ class LastBirdWidget : GlanceAppWidget() {
             val state by ListenBus.state.collectAsState()
             GlanceTheme(colors = Colors) { LastBirdContent(items.firstOrNull(), state.listening) }
         }
+    }
+
+    /** En el selector de widgets: un petirrojo de ejemplo, no lo último que se oyó. */
+    override suspend fun providePreview(context: Context, widgetCategory: Int) {
+        val name = if (java.util.Locale.getDefault().language == "es") "Petirrojo europeo" else "European Robin"
+        val sample = Detection(scientific = "Erithacus rubecula", name = name, confidence = 0.92)
+        provideContent { GlanceTheme(colors = Colors) { LastBirdContent(sample, false) } }
     }
 }
 
@@ -195,3 +206,22 @@ suspend fun refreshWidgets(c: Context) {
     runCatching { LastBirdWidget().updateAll(c) }
 }
 
+
+/**
+ * Registra en el sistema las vistas previas de los widgets (Android 15 o posterior; antes no
+ * existe y el selector enseñaba el hueco de «cargando», en blanco). El sistema limita las
+ * llamadas: una vez por versión instalada, y lo que no entre se reintenta en otro arranque.
+ */
+suspend fun publishWidgetPreviews(c: Context) {
+    if (android.os.Build.VERSION.SDK_INT < 35) return
+    val prefs = c.getSharedPreferences("widget_previews", Context.MODE_PRIVATE)
+    val version = c.packageManager.getPackageInfo(c.packageName, 0).longVersionCode.toInt()
+    val manager = androidx.glance.appwidget.GlanceAppWidgetManager(c)
+    listOf(ListenWidgetReceiver::class, LastBirdWidgetReceiver::class).forEach { r ->
+        val key = r.java.simpleName
+        if (prefs.getInt(key, 0) == version) return@forEach
+        val ok = runCatching { manager.setWidgetPreviews(r) }.getOrNull() ==
+            androidx.glance.appwidget.GlanceAppWidgetManager.SET_WIDGET_PREVIEWS_RESULT_SUCCESS
+        if (ok) prefs.edit().putInt(key, version).apply()
+    }
+}

@@ -4,7 +4,15 @@ Versión para Android de **BirdApp** (iOS), escrita **desde cero en Kotlin + Jet
 común a las apps de Android (firma, `versionCode`, secretos, distribución) está en el `CLAUDE.md` de
 la carpeta de proyectos; aquí va lo propio de esta.
 
-## Estado (1-dic-2026)
+## Estado (20-dic-2026)
+
+**0.7.1 (20-dic-2026; sin probar en el móvil): arreglos de la revisión general del código.**
+- **Vistas previas de los widgets: en el selector del launcher salían en blanco porque sólo tenían el hueco de «cargando». Cada widget da ahora un `providePreview` con datos de ejemplo y `publishWidgetPreviews` lo registra con `setWidgetPreviews` (Android 15 o posterior; una vez por versión, y lo que el sistema no admita por su límite se reintenta en otro arranque).** «Último pájaro» enseña un petirrojo de ejemplo.
+- **El historial sólo se escribe cuando cambia**: mientras cantaba un pájaro se reescribía entero cada ventana (~0,8 s) aunque la detección se fundiera con la que ya había. Y tiene tope: las 5.000 últimas (`MAX_HISTORY`).
+- **Micrófono**: un error de lectura (otra app se lo queda) dejaba el bucle girando a tope de CPU; ahora espera 200 ms y, si en 5 s no se arregla, deja de escuchar.
+- **Fotos de Wikipedia**: un fallo de red ya no se guarda como «no hay foto» hasta cerrar la app, y la caché es segura entre hilos.
+- La posición para el filtro de lugar se pide al sistema cada 30 s, no en cada ventana.
+- Sin tocar: con historial, las etiquetas se siguen cargando en el hilo principal al arrancar.
 
 **0.7.0 (1-dic-2026): widgets y accesos directos, como en BirdApp.** APK en `~/Documentos/Software/BirdDroid-0.7.0.apk` y release `v0.7.0`; **en Play (prueba interna) desde la tarde del 1-dic-2026** (el AAB de 88 MB, en trozos de 9 MB juntados en la página: ver la memoria de Claude sobre Play). Bruno: «vamos con widget y acceso directo» (el
 modelo ibérico de fotos, descartado: «olvídate»).

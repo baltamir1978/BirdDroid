@@ -73,6 +73,9 @@ fun List<Candidate>.toDetection(lat: Double?, lon: Double?, photo: Boolean): Det
  * El historial. Mientras se sigue oyendo la misma especie, no se apunta una vez por ventana de
  * 0,8 s: una sola entrada cada 10 minutos, que guarda la confianza más alta.
  */
+/** Tope del historial: se reescribe entero en cada cambio y sin tope crecía para siempre. */
+private const val MAX_HISTORY = 5000
+
 class History(context: Context, labels: () -> Labels) {
     private val file = File(context.filesDir, "historial.json")
     // Los nombres se guardan al detectar: se rehacen al cargar, por las traducciones nuevas o si cambia el idioma.
@@ -80,16 +83,29 @@ class History(context: Context, labels: () -> Labels) {
         .let { saved -> if (saved.isEmpty()) saved else labels().let { l -> saved.map { it.localized(l) } } })
     val items: StateFlow<List<Detection>> = _items.asStateFlow()
 
+    /**
+     * Mientras canta un pájaro llega una detección cada ventana (menos de un segundo) y casi todas
+     * se funden con la que ya está sin cambiarla: sólo se escribe en disco cuando algo cambia. El
+     * fichero se reescribe entero, así que se guardan como mucho las [MAX_HISTORY] últimas.
+     */
     fun record(d: Detection): Detection {
         var result = d
+        var changed = false
         _items.update { list ->
             val i = list.indexOfFirst { it.scientific == d.scientific && (d.at - it.at) / 1000 < FUSION_WINDOW_S }
-            if (i >= 0) list.toMutableList().also { l ->
-                if (d.confidence > l[i].confidence) l[i] = l[i].copy(confidence = d.confidence, alternatives = d.alternatives)
-                result = l[i]
-            } else listOf(d) + list
+            if (i >= 0) {
+                result = list[i]
+                if (d.confidence > list[i].confidence) {
+                    changed = true
+                    list.toMutableList().also { l ->
+                        l[i] = l[i].copy(confidence = d.confidence, alternatives = d.alternatives)
+                        result = l[i]
+                    }
+                } else { changed = false; list }
+            } else { changed = true; (listOf(d) + list).take(MAX_HISTORY) }
         }
-        save(); return result
+        if (changed) save()
+        return result
     }
 
     fun replace(d: Detection) { _items.update { l -> l.map { if (it.id == d.id) d else it } }; save() }

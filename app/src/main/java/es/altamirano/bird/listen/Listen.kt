@@ -69,6 +69,9 @@ object ListenBus {
         FloatArray(recentFilled) { recent[(recentPos - recentFilled + it + recent.size) % recent.size] }
 }
 
+private const val MAX_READ_ERRORS = 25      // 5 s a 200 ms
+private const val WHERE_MAX_AGE_MS = 30_000L
+
 /**
  * Escucha con el micrófono en un servicio en primer plano de tipo `microphone` (con su
  * notificación fija). Sigue con la app minimizada, y se apaga sola pasados los minutos que diga
@@ -138,10 +141,19 @@ class ListenService : Service() {
         try {
             withContext(Dispatchers.IO) {
                 val chunk = FloatArray(Signal.CAPTURE_RATE / 10)
+                var readErrors = 0
                 val resampler = Resampler()
                 while (isActive) {
                     val n = rec.read(chunk, 0, chunk.size, AudioRecord.READ_BLOCKING)
-                    if (n <= 0) continue
+                    // Un error del micrófono (otra app se lo queda, se desconecta) vuelve al
+                    // instante: sin esta espera el bucle giraba a tope de CPU. Si no se arregla
+                    // en unos segundos, se deja de escuchar en vez de seguir gastando.
+                    if (n < 0) {
+                        if (++readErrors > MAX_READ_ERRORS) { stop(this@ListenService); break }
+                        kotlinx.coroutines.delay(200); continue
+                    }
+                    readErrors = 0
+                    if (n == 0) continue
                     val part = resampler.process(chunk.copyOf(n))
                     if (part.isEmpty()) continue
                     var sum = 0.0; for (v in part) sum += v * v
@@ -201,6 +213,9 @@ class ListenService : Service() {
         if (System.currentTimeMillis() - backgroundSince > minutes * 60_000L) stopSelf()
     }
 
+    private var whereAt = 0L
+    private var whereCached: Pair<Double, Double>? = null
+
     private fun analyze(window: FloatArray, scorer: Scorer) {
         val app = applicationContext.app
         val s = app.prefs.settings.value
@@ -210,7 +225,10 @@ class ListenService : Service() {
         val input = if (s.highPass) Signal.highPass(window, s.highPassCutoff) else window
         val probs = app.models.birdnet(input)
         ListenBus.state.update { it.copy(inferenceMs = app.models.lastInferenceMs) }
-        val where = lastLocation()
+        // La posición no cambia de una ventana a la siguiente: se pregunta al sistema cada medio minuto.
+        val t = System.currentTimeMillis()
+        if (t - whereAt > WHERE_MAX_AGE_MS) { whereCached = lastLocation(); whereAt = t }
+        val where = whereCached
         val meta = if (where != null && s.locationInfluence > 0) {
             app.models.filter.update(where.first, where.second, LocalDate.now()); app.models.filter.metaScores
         } else null

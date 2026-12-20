@@ -56,6 +56,7 @@ class BirdApp : Application(), ImageLoaderFactory {
         models = Models(this)
         history = History(this) { models.labels }
         prefs = Prefs(this)
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch { es.altamirano.bird.widget.publishWidgetPreviews(this@BirdApp) }
         // Los widgets, al día con el último pájaro y con si se está escuchando.
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default).launch {
             kotlinx.coroutines.flow.combine(history.items, es.altamirano.bird.listen.ListenBus.state) { items, st ->
@@ -252,7 +253,9 @@ private suspend fun getJson(url: String): JsonObject? = withContext(Dispatchers.
 data class WikiInfo(val title: String, val extract: String?, val image: String?, val url: String?)
 
 object Wikipedia {
-    private val cache = mutableMapOf<String, WikiInfo?>()
+    // Se llama desde varias corrutinas a la vez; y sólo se guarda lo encontrado: un fallo de red
+    // guardado como «no hay» dejaba la especie sin foto hasta cerrar la app.
+    private val cache = java.util.concurrent.ConcurrentHashMap<String, WikiInfo>()
 
     /**
      * La ficha por el nombre científico, en el idioma del móvil. Lo que falte (sin artículo o sin
@@ -260,13 +263,15 @@ object Wikipedia {
      */
     suspend fun summary(scientific: String): WikiInfo? {
         if (!Labels.isSpecies(scientific)) return null
-        return cache.getOrPut(scientific) {
-            val lang = Locale.getDefault().language.takeIf { it in setOf("es", "en", "de", "fr", "it", "pt") } ?: "en"
-            val first = fetch(lang, scientific)
-            if (lang == "en" || (first?.image != null && first.extract != null)) return@getOrPut first
-            val english = fetch("en", scientific) ?: return@getOrPut first
+        cache[scientific]?.let { return it }
+        val lang = Locale.getDefault().language.takeIf { it in setOf("es", "en", "de", "fr", "it", "pt") } ?: "en"
+        val first = fetch(lang, scientific)
+        val info = if (lang == "en" || (first?.image != null && first.extract != null)) first
+        else fetch("en", scientific)?.let { english ->
             first?.copy(image = first.image ?: english.image, extract = first.extract ?: english.extract) ?: english
-        }
+        } ?: first
+        if (info != null) cache[scientific] = info
+        return info
     }
 
     /**
