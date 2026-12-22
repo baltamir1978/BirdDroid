@@ -35,6 +35,10 @@ El APK de Releases va **sin la clave de xeno-canto**: para oír los cantos de re
 - **Idiomas**: interfaz en español, inglés, alemán, francés, italiano y portugués, con los nombres
   de las especies y los sonidos (sirena, tren…) en cada idioma.
 
+## Compatible con Jarvis
+
+La app tiene una puerta para [Jarvis](https://github.com/baltamir1978/droid-common) (un asistente personal): desde él se puede ponerla a escuchar o pararla, saber qué pájaro suena, repasar lo identificado y pedir la ficha de cualquier ave. Es un proveedor de contenido (`JarvisDoor`, sobre `JarvisLink` de droid-common) que sólo contesta a la app del asistente, comprobando su firma; sin ella instalada no hace nada.
+
 ## Compilar
 
 ```sh

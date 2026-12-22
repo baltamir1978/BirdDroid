@@ -4,7 +4,14 @@ Versión para Android de **BirdApp** (iOS), escrita **desde cero en Kotlin + Jet
 común a las apps de Android (firma, `versionCode`, secretos, distribución) está en el `CLAUDE.md` de
 la carpeta de proyectos; aquí va lo propio de esta.
 
-## Estado (20-dic-2026)
+## Estado (22-dic-2026)
+
+**0.7.2 (22-dic-2026; sin probar en el móvil): puerta para Jarvis.** Bruno: «que pueda ponerla a escuchar o me dé
+información de pájaros que le pregunte». `JarvisDoor.kt` (`JarvisLink` de droid-common; ver el `CLAUDE.md` de la
+carpeta de proyectos): `escuchar` (devuelve `abrir` con `ACTION_LISTEN`, la acción del widget: Jarvis abre la
+pantalla, porque el micrófono no arranca desde el fondo), `parar`, `oyendo` (lo que suena ahora y lo de los
+últimos minutos), `historial` (por horas o por especie) y `ave` (la ficha: `SpeciesSearch` + Wikipedia, y si
+Bruno la ha identificado). No identifica por foto desde Jarvis.
 
 **0.7.1 (20-dic-2026; sin probar en el móvil): arreglos de la revisión general del código.**
 - **Vistas previas de los widgets: en el selector del launcher salían en blanco porque sólo tenían el hueco de «cargando». Cada widget da ahora un `providePreview` con datos de ejemplo y `publishWidgetPreviews` lo registra con `setWidgetPreviews` (Android 15 o posterior; una vez por versión, y lo que el sistema no admita por su límite se reintenta en otro arranque).** «Último pájaro» enseña un petirrojo de ejemplo.

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
@@ -35,6 +36,12 @@
             </intent-filter>
         </activity>
 
+        <!-- La puerta para Jarvis, el asistente («ponte a escuchar pájaros», «¿qué pájaro es ese?»):
+             droid-common/JarvisLink, que sólo contesta a la app de Jarvis comprobando su firma -->
+        <provider android:name=".JarvisDoor" android:authorities="${applicationId}.jarvis" android:exported="true"
+            tools:ignore="ExportedContentProvider">
+            <intent-filter><action android:name="es.altamirano.jarvis.SKILL" /></intent-filter>
+        </provider>
         <service android:name=".listen.ListenService" android:exported="false" android:foregroundServiceType="microphone" />
 
         <receiver android:name=".widget.ListenWidgetReceiver" android:exported="true" android:label="@string/widget_listen_label">
